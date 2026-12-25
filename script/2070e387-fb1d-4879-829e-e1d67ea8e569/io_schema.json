@@ -1,0 +1,47 @@
+{
+  "inputs": [
+    {
+      "name": "pb_rds",
+      "label": "伪 bulk 对象 RDS",
+      "type": "FileSelect",
+      "required": true,
+      "input_type": "file",
+      "db": true,
+      "resolver": {
+        "accept_formats": [
+          "DEFAULT",
+          "TABLE"
+        ]
+      },
+      "description": "上游 muscat 伪bulk聚合 脚本产出的伪 bulk SCE（.rds）：assay 每个细胞类型一份 count 矩阵，colData 含 sample_id / group_id"
+    },
+    {
+      "name": "geneset_file",
+      "label": "基因集文件",
+      "type": "FileSelect",
+      "required": true,
+      "input_type": "file",
+      "db": true,
+      "resolver": {
+        "accept_formats": [
+          "TABLE",
+          "DEFAULT"
+        ]
+      },
+      "description": "每行一个基因集，格式为 “基因集名:gene1,gene2,...”（冒号分隔名称与基因、基因之间用逗号），可含多个基因集"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "gsva_scores",
+      "type": "file",
+      "role": "TABLE"
+    },
+    {
+      "name": "gsva_scores_wide",
+      "type": "file",
+      "role": "TABLE"
+    }
+  ],
+  "params": []
+}

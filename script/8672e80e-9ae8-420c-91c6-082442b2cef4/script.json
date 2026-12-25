@@ -1,0 +1,75 @@
+{
+  "version": "v1",
+  "script_id": "8672e80e-9ae8-420c-91c6-082442b2cef4",
+  "script": {
+    "category": "default",
+    "component_id": "8672e80e-9ae8-420c-91c6-082442b2cef4",
+    "component_ids": "",
+    "component_type": "script",
+    "container_template_id": "202606160004",
+    "description": "Seurat 单细胞对象按 细胞类型×样本 聚合伪 bulk count（含 QC 与表型协变量并入），输出伪 bulk SCE 的 rds 与细胞数汇总表，供下游 muscat 伪 bulk 差异状态分析脚本使用。",
+    "file_type": "",
+    "img": "",
+    "install_key": "",
+    "name": "muscat 伪bulk聚合",
+    "order_index": 0,
+    "script_type": "r",
+    "session_id": "2135643334759157760",
+    "tags": ""
+  },
+  "container_template_specs": [
+    {
+      "id": "202606160004",
+      "name": "rstudio-seurat",
+      "description": "https://rocker-project.org/images/versioned/rstudio.html\nhttps://www.bioconductor.org/help/docker/\nhttps://hub.docker.com/r/bioconductor/tidyverse/tags",
+      "command": "/init",
+      "cpu": 0,
+      "memory": 0,
+      "port": 8787,
+      "app_type": "rstudio",
+      "env": {
+        "USERID": "$USERID",
+        "GROUPID": "$GROUPID",
+        "R_SCRIPT": "$SCRIPT_FILE",
+        "R_LIBS_USER": "$R_PACKAGE_DIR",
+        "DISABLE_AUTH": true,
+        "R_USER_WORKDIR": "$WORKSPACE_PATH",
+        "POSIT_ASSISTANT_ENABLED": 0,
+        "RSTUDIO_DISABLE_CHECK_FOR_UPDATES": 1
+      },
+      "mounts": [
+        {
+          "mode": "rw",
+          "source": "$R_PROFILE",
+          "target": "/home/rstudio/.Rprofile"
+        }
+      ],
+      "scheduling_constraint": null,
+      "labels": {
+        "traefik.enable": "true",
+        "traefik.http.routers.$CONTAINER_NAME.rule": "PathPrefix(`/$URL_PREFIX`)",
+        "traefik.http.routers.$CONTAINER_NAME.entrypoints": "web",
+        "traefik.http.routers.$CONTAINER_NAME.middlewares": "$CONTAINER_NAME-strip,$CONTAINER_NAME-server-root-path-header",
+        "traefik.http.services.$CONTAINER_NAME.loadbalancer.server.port": "8787",
+        "traefik.http.middlewares.$CONTAINER_NAME-strip.stripPrefix.prefixes": "/$URL_PREFIX",
+        "traefik.http.middlewares.$CONTAINER_NAME-strip.stripPrefix.forceSlash": "false",
+        "traefik.http.middlewares.$CONTAINER_NAME-server-root-path-header.headers.customrequestheaders.X-RStudio-Root-Path": "/$URL_PREFIX"
+      },
+      "change_uid": false
+    }
+  ],
+  "container_template_definitions": [
+    {
+      "id": "202606160004",
+      "spec_id": "202606160004",
+      "image_name": "registry.cn-hangzhou.aliyuncs.com/wybioinfo/rocker-tidyverse-r-seurat:4.6.0",
+      "pull_policy": "IfNotPresent",
+      "name": "rocker-tidyverse-r-seurat",
+      "description": "",
+      "languages": [
+        "R"
+      ],
+      "use_shared_dir": true
+    }
+  ]
+}

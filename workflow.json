@@ -1,0 +1,22 @@
+{
+  "version": "v1",
+  "workflow_id": "38e144eb-8e62-447c-b1f5-e68c72f11be1",
+  "workflow": {
+    "category": "single-cell",
+    "component_id": "",
+    "container_id": "",
+    "description": "Seurat 单细胞对象先按 细胞类型×样本 聚合为伪 bulk（输出 rds），再基于该伪 bulk 对象做 muscat pbDS 差异状态检验并出图的两节点流程。",
+    "img": "",
+    "input_component_ids": [],
+    "install_key": "",
+    "name": "muscat 伪bulk 差异状态分析流程",
+    "order_index": 0,
+    "output_component_ids": [],
+    "parent_component_id": "",
+    "prompt": "",
+    "relation_type": "",
+    "session_id": "2136006281570291712",
+    "tags": [],
+    "workflow_id": "38e144eb-8e62-447c-b1f5-e68c72f11be1"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "inputs": [
+    {
+      "name": "input_rds",
+      "label": "Seurat 对象 RDS",
+      "type": "FileSelect",
+      "required": true,
+      "input_type": "file",
+      "db": true,
+      "resolver": {
+        "accept_formats": [
+          "DEFAULT",
+          "TABLE"
+        ]
+      },
+      "description": "含原始 count 层的 Seurat 对象（.rds），meta.data 中需有样本列、分组列与细胞类型列"
+    },
+    {
+      "name": "assay",
+      "label": "assays 名",
+      "type": "BaseInput",
+      "required": false,
+      "description": "count 所在的 assay 名，默认 RNA"
+    },
+    {
+      "name": "sample_col",
+      "label": "样本列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "meta.data 中的样本 ID 列名，默认 sample"
+    },
+    {
+      "name": "group_col",
+      "label": "分组列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "meta.data 中的分组列名，默认 group"
+    },
+    {
+      "name": "cluster_col",
+      "label": "细胞类型列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "meta.data 中的细胞类型 / cluster 列名，默认 celltype"
+    },
+    {
+      "name": "ref_group",
+      "label": "对照组取值",
+      "type": "BaseInput",
+      "required": false,
+      "description": "分组列中作为对照（denominator）的取值，默认 HC"
+    },
+    {
+      "name": "case_group",
+      "label": "实验组取值",
+      "type": "BaseInput",
+      "required": false,
+      "description": "分组列中作为实验组（numerator）的取值，默认 SCZ"
+    },
+    {
+      "name": "min_cells",
+      "label": "每个细胞类型×样本最少细胞数",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "低于该细胞数的细胞类型×样本组合会被剔除，默认 10"
+    },
+    {
+      "name": "min_samples",
+      "label": "每组最少样本数",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "对照组与实验组各需至少多少个合格样本，默认 3"
+    },
+    {
+      "name": "min_count",
+      "label": "基因最低伪 bulk count",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "所有伪 bulk 样本累计 count 低于该值的基因被剔除，默认 10"
+    },
+    {
+      "name": "pheno_file",
+      "label": "表型文件（可选）",
+      "type": "FileSelect",
+      "required": false,
+      "input_type": "file",
+      "db": true,
+      "resolver": {
+        "accept_formats": [
+          "TABLE",
+          "DEFAULT"
+        ]
+      },
+      "description": "样本级表型表（tsv / csv，第一行为表头，含样本 ID 列 + 表型列）。给出时其表型列会并入伪 bulk 的 colData 作为下游设计矩阵的协变量"
+    },
+    {
+      "name": "pheno_cols",
+      "label": "矫正的表型列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "表型文件中要矫正的列名，逗号分隔，如 sex,age；留空则不矫正。数值列按连续协变量、字符列按因子进入设计矩阵"
+    },
+    {
+      "name": "pheno_id_col",
+      "label": "表型文件样本 ID 列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "表型文件中样本 ID 所在列名，留空取第一列"
+    },
+    {
+      "name": "pheno_match_col",
+      "label": "meta.data 匹配列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "meta.data 中与表型文件样本 ID 对应的列名，留空默认用样本列（sample_col）"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pb_rds",
+      "type": "file",
+      "role": "DEFAULT"
+    },
+    {
+      "name": "pb_cell_summary",
+      "type": "file",
+      "role": "TABLE"
+    }
+  ],
+  "params": [],
+  "resources": {
+    "cpu": 8,
+    "memory": "32GB"
+  }
+}

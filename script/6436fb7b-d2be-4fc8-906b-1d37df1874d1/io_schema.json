@@ -1,0 +1,124 @@
+{
+  "inputs": [
+    {
+      "name": "pb_rds",
+      "label": "伪 bulk 对象 RDS",
+      "type": "FileSelect",
+      "required": true,
+      "input_type": "file",
+      "db": true,
+      "resolver": {
+        "accept_formats": [
+          "DEFAULT",
+          "TABLE"
+        ]
+      },
+      "description": "上游 muscat 伪bulk聚合 脚本产出的伪 bulk SCE（.rds）：assay 每个细胞类型一份 count 矩阵，colData 含 sample_id / group_id 与协变量列"
+    },
+    {
+      "name": "method",
+      "label": "检验方法",
+      "type": "BaseSelect",
+      "required": false,
+      "initialValue": "edgeR",
+      "data": [
+        {
+          "label": "edgeR",
+          "value": "edgeR"
+        },
+        {
+          "label": "limma-voom",
+          "value": "limma-voom"
+        },
+        {
+          "label": "limma-trend",
+          "value": "limma-trend"
+        },
+        {
+          "label": "DESeq2",
+          "value": "DESeq2"
+        }
+      ],
+      "description": "muscat pbDS 的方法，默认 edgeR"
+    },
+    {
+      "name": "ref_group",
+      "label": "对照组取值",
+      "type": "BaseInput",
+      "required": false,
+      "description": "分组列中作为对照（denominator）的取值，默认 HC"
+    },
+    {
+      "name": "case_group",
+      "label": "实验组取值",
+      "type": "BaseInput",
+      "required": false,
+      "description": "分组列中作为实验组（numerator）的取值，默认 SCZ"
+    },
+    {
+      "name": "min_cells",
+      "label": "每组最少细胞数（pbDS）",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "传给 pbDS 的 min_cells，细胞数不足的 细胞类型×样本 不参与检验，默认 10"
+    },
+    {
+      "name": "fdr_threshold",
+      "label": "FDR 阈值",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "显著基因判定用的 p_adj.loc 阈值，默认 0.05"
+    },
+    {
+      "name": "lfc_threshold",
+      "label": "|logFC| 阈值",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "显著基因判定用的 |log2FC| 阈值，默认 0.5"
+    },
+    {
+      "name": "top_n",
+      "label": "热图每簇展示基因数",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "热图中每个细胞类型取最显著的 top_n 个基因，默认 10"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ds_all",
+      "type": "file",
+      "role": "TABLE"
+    },
+    {
+      "name": "ds_sig",
+      "type": "file",
+      "role": "TABLE"
+    },
+    {
+      "name": "ds_summary",
+      "type": "file",
+      "role": "TABLE"
+    },
+    {
+      "name": "pb_mds_png",
+      "type": "file",
+      "role": "FIGURE"
+    },
+    {
+      "name": "volcano_png",
+      "type": "file",
+      "role": "FIGURE"
+    },
+    {
+      "name": "heatmap_png",
+      "type": "file",
+      "role": "FIGURE"
+    }
+  ],
+  "params": [],
+  "resources": {
+    "cpu": 8,
+    "memory": "32GB"
+  }
+}

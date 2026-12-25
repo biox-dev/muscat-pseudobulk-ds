@@ -1,0 +1,95 @@
+{
+  "inputs": [
+    {
+      "name": "gsva_scores",
+      "label": "GSVA 分数长表",
+      "type": "FileSelect",
+      "required": true,
+      "input_type": "file",
+      "db": true,
+      "resolver": {
+        "accept_formats": [
+          "TABLE"
+        ]
+      },
+      "description": "上游「GSVA 模块打分（伪bulk）」节点产出的长表 tsv，列：geneset、cluster、sample、group、score"
+    },
+    {
+      "name": "pheno_file",
+      "label": "表型文件（可选）",
+      "type": "FileSelect",
+      "required": false,
+      "input_type": "file",
+      "db": true,
+      "resolver": {
+        "accept_formats": [
+          "TABLE",
+          "DEFAULT"
+        ]
+      },
+      "description": "样本级表型表（tsv / csv，第一行为表头，含样本 ID 列 + 表型列）。给出时其表型列会并入伪 bulk 的 colData 作为下游设计矩阵的协变量"
+    },
+    {
+      "name": "pheno_cols",
+      "label": "矫正的表型列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "表型文件中要矫正的列名，逗号分隔，如 sex,age；留空则不矫正。数值列按连续协变量、字符列按因子进入设计矩阵"
+    },
+    {
+      "name": "pheno_id_col",
+      "label": "表型文件样本 ID 列",
+      "type": "BaseInput",
+      "required": false,
+      "description": "表型文件中样本 ID 所在列名，留空取第一列"
+    },
+    {
+      "name": "ref_group",
+      "label": "对照组取值",
+      "type": "BaseInput",
+      "required": false,
+      "description": "分组列中作为对照（denominator）的取值，默认 HC"
+    },
+    {
+      "name": "case_group",
+      "label": "实验组取值",
+      "type": "BaseInput",
+      "required": false,
+      "description": "分组列中作为实验组（numerator）的取值，默认 SCZ，决定 logFC 方向"
+    },
+    {
+      "name": "p_threshold",
+      "label": "FDR 阈值",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "显著性判定用的 p_adj（limma adj.P.Val）阈值，默认 0.05"
+    },
+    {
+      "name": "lfc_threshold",
+      "label": "|logFC| 阈值",
+      "type": "BaseInputNumber",
+      "required": false,
+      "description": "显著性判定用的 |logFC| 下限，默认 0"
+    },
+    {
+      "name": "analysis_name",
+      "label": "分析名称",
+      "type": "BaseInput",
+      "required": true,
+      "description": "产物文件名前缀，不可为空"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "gsva_limma_diff",
+      "type": "file",
+      "role": "TABLE"
+    },
+    {
+      "name": "gsva_limma_boxplot_png",
+      "type": "file",
+      "role": "FIGURE"
+    }
+  ],
+  "params": []
+}

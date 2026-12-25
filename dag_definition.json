@@ -1,0 +1,174 @@
+{
+  "edges": [
+    {
+      "source": "8672e80e-9ae8-420c-91c6-082442b2cef4_1",
+      "sourceHandle": "pb_rds",
+      "target": "6436fb7b-d2be-4fc8-906b-1d37df1874d1_1",
+      "targetHandle": "pb_rds"
+    },
+    {
+      "source": "8672e80e-9ae8-420c-91c6-082442b2cef4_1",
+      "sourceHandle": "pb_rds",
+      "target": "2070e387-fb1d-4879-829e-e1d67ea8e569_1",
+      "targetHandle": "pb_rds"
+    },
+    {
+      "source": "2070e387-fb1d-4879-829e-e1d67ea8e569_1",
+      "sourceHandle": "gsva_scores",
+      "target": "f1e9f38d-0f48-4fa0-887b-95bbb4d53211_1",
+      "targetHandle": "gsva_scores"
+    },
+    {
+      "source": "input-pheno_file",
+      "sourceHandle": "pheno_file",
+      "target": "8672e80e-9ae8-420c-91c6-082442b2cef4_1",
+      "targetHandle": "pheno_file"
+    },
+    {
+      "source": "input-pheno_file",
+      "sourceHandle": "pheno_file",
+      "target": "f1e9f38d-0f48-4fa0-887b-95bbb4d53211_1",
+      "targetHandle": "pheno_file"
+    },
+    {
+      "source": "input-pheno_cols",
+      "sourceHandle": "pheno_cols",
+      "target": "8672e80e-9ae8-420c-91c6-082442b2cef4_1",
+      "targetHandle": "pheno_cols"
+    },
+    {
+      "source": "input-pheno_cols",
+      "sourceHandle": "pheno_cols",
+      "target": "f1e9f38d-0f48-4fa0-887b-95bbb4d53211_1",
+      "targetHandle": "pheno_cols"
+    },
+    {
+      "source": "input-pheno_id_col",
+      "sourceHandle": "pheno_id_col",
+      "target": "8672e80e-9ae8-420c-91c6-082442b2cef4_1",
+      "targetHandle": "pheno_id_col"
+    },
+    {
+      "source": "input-pheno_id_col",
+      "sourceHandle": "pheno_id_col",
+      "target": "f1e9f38d-0f48-4fa0-887b-95bbb4d53211_1",
+      "targetHandle": "pheno_id_col"
+    }
+  ],
+  "inputs": [],
+  "nodes": [
+    {
+      "name": "muscat 伪bulk聚合",
+      "node_id": "8672e80e-9ae8-420c-91c6-082442b2cef4_1",
+      "node_type": "script",
+      "position": {
+        "x": -50,
+        "y": 0
+      },
+      "script_id": "8672e80e-9ae8-420c-91c6-082442b2cef4"
+    },
+    {
+      "name": "muscat 伪bulk差异状态分析",
+      "node_id": "6436fb7b-d2be-4fc8-906b-1d37df1874d1_1",
+      "node_type": "script",
+      "position": {
+        "x": 300,
+        "y": 0
+      },
+      "script_id": "6436fb7b-d2be-4fc8-906b-1d37df1874d1"
+    },
+    {
+      "name": "GSVA 模块打分（伪bulk）",
+      "node_id": "2070e387-fb1d-4879-829e-e1d67ea8e569_1",
+      "node_type": "script",
+      "position": {
+        "x": 300,
+        "y": 250
+      },
+      "script_id": "2070e387-fb1d-4879-829e-e1d67ea8e569"
+    },
+    {
+      "name": "GSVA 模块分数 limma 差异与箱线图",
+      "node_id": "f1e9f38d-0f48-4fa0-887b-95bbb4d53211_1",
+      "node_type": "script",
+      "position": {
+        "x": 650,
+        "y": 250
+      },
+      "script_id": "f1e9f38d-0f48-4fa0-887b-95bbb4d53211"
+    },
+    {
+      "input": {
+        "name": "pheno_file",
+        "label": "表型文件（可选）",
+        "type": "FileSelect",
+        "required": false,
+        "input_type": "file",
+        "db": true,
+        "resolver": {
+          "accept_formats": [
+            "TABLE",
+            "DEFAULT"
+          ]
+        },
+        "description": "样本级表型表（tsv / csv，第一行为表头，含样本 ID 列 + 表型列）。给出时其表型列会并入伪 bulk 的 colData 作为下游设计矩阵的协变量"
+      },
+      "name": "表型文件（可选）",
+      "node_id": "input-pheno_file",
+      "node_type": "input",
+      "outputs": {
+        "pheno_file": {
+          "label": "表型文件",
+          "role": "TABLE",
+          "type": "file"
+        }
+      },
+      "position": {
+        "x": -400,
+        "y": 120
+      }
+    },
+    {
+      "input": {
+        "label": "矫正的表型列",
+        "name": "pheno_cols",
+        "required": false,
+        "type": "BaseInput"
+      },
+      "name": "矫正的表型列",
+      "node_id": "input-pheno_cols",
+      "node_type": "input",
+      "outputs": {
+        "pheno_cols": {
+          "label": "矫正的表型列",
+          "type": "string"
+        }
+      },
+      "position": {
+        "x": -400,
+        "y": 240
+      }
+    },
+    {
+      "input": {
+        "label": "表型文件样本 ID 列",
+        "name": "pheno_id_col",
+        "required": false,
+        "type": "BaseInput"
+      },
+      "name": "表型文件样本 ID 列",
+      "node_id": "input-pheno_id_col",
+      "node_type": "input",
+      "outputs": {
+        "pheno_id_col": {
+          "label": "表型文件样本 ID 列",
+          "type": "string"
+        }
+      },
+      "position": {
+        "x": -400,
+        "y": 360
+      }
+    }
+  ]
+}
