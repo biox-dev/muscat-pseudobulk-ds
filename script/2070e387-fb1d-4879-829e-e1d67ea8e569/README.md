@@ -24,13 +24,15 @@ response_to_type_II_interferon:ACTG1,AIF1,FASLG,AQP4,...
 | --- | --- | --- | --- |
 | `pb_rds` | 对象（FileSelect） | 是 | `{"file": "<伪 bulk rds 的文件ID>"}`，脚本从 `params$pb_rds$path` 读路径。工作流里由上游节点通过边自动传入，不需要手填。 |
 | `geneset_file` | 对象（FileSelect） | 是 | `{"file": "<基因集文件ID>"}`，脚本从 `params$geneset_file$path` 读路径 |
+| `method` | 字符串（BaseSelect 填 value） | 否（默认 `gsva`） | `gsva`（GSVA 核密度累积法，kcdf=Gaussian）/ `ssgsea`（秩次累积富集分，normalize=TRUE） |
 
 ### 参数示例（可直接复制运行）
 
 ```json
 {
   "pb_rds": { "file": "2136014932943048704" },
-  "geneset_file": { "file": "2136019024796979200" }
+  "geneset_file": { "file": "2136019024796979200" },
+  "method": "gsva"
 }
 ```
 
@@ -42,7 +44,7 @@ response_to_type_II_interferon:ACTG1,AIF1,FASLG,AQP4,...
 
 | 产物 | 契约名 | 内容 |
 | --- | --- | --- |
-| `<analysis_name>_gsva_scores.tsv` | `gsva_scores` | 长表，列：`geneset`、`cluster`、`sample`、`group`、`score`（每 基因集×细胞类型×样本 一行） |
+| `<analysis_name>_gsva_scores.tsv` | `gsva_scores` | 长表，列：`geneset`、`cluster`、`method`、`sample`、`group`、`score`（每 基因集×细胞类型×样本 一行；`method` 记录实际打分方法 `gsva` / `ssgsea`） |
 | `<analysis_name>_gsva_scores_wide.tsv` | `gsva_scores_wide` | 宽表，第一列 `geneset_cluster`（`<细胞类型>|<基因集>`），其余每列一个样本的 ssGSEA 分数 |
 | `outputs.json` | — | 上述两个表格的登记信息 |
 
@@ -65,11 +67,14 @@ run_analysis_node(analysis_node_id: "<上一步返回的 analysis_node_id>")
 
 ## 五、注意事项
 
-- 打分算法：`GSVA::gsva(logcpm, gene_sets, method = "ssgsea", ssgsea.norm = TRUE, min.sz = 2, max.sz = 5000)`，
-  输入是每个细胞类型 assay 的 **logCPM**（`log2(count/lib*1e6 + 1)`）；`ssgsea.norm = TRUE` 把 ssGSEA 分数归一化。
+- 打分算法由 `method` 选择，输入都是每个细胞类型 assay 的 **logCPM**（`log2(count/lib*1e6 + 1)`）：
+  - `method = "gsva"`（默认）：`gsva(gsvaParam(exprData = logcpm, geneSets = gene_sets, kcdf = "Gaussian", minSize = 2, maxSize = 5000))`
+    —— 对每个样本估核密度、按累积密度给基因排序，再看基因集内/外基因的随机游走最大偏差；
+  - `method = "ssgsea"`：`gsva(ssgseaParam(exprData = logcpm, geneSets = gene_sets, minSize = 2, maxSize = 5000, normalize = TRUE))`
+    —— 按样本内表达秩次构造加权累积游走，`normalize = TRUE` 做跨样本归一化。
 - 基因集里未出现在伪 bulk 的 rownames 的基因会被自动忽略，日志会打印每个 细胞类型×基因集 的匹配基因数；
   匹配数 < 2 的基因集会被跳过（GSVA 需要至少 minSize 个基因，脚本里 `minSize = 2`）。
-- 依赖：`GSVA`（本容器已装 GSVA 1.48.2，走归档版本以避开需要 SpatialExperiment / magick 的新版）、
+- 依赖：`GSVA`（本容器已装 GSVA 3.0.11，走 `ssgseaParam()` 参数对象接口）、
   `SingleCellExperiment`、`SummarizedExperiment`、`dplyr`、`readr`、`jsonlite`。
 - 分数只反映「基因集内基因在该样本中的相对富集程度」，跨基因集比较要注意基因集大小差异；
   需要 p 值请另做统计检验（如对样本级分数做 wilcox / limma，设计矩阵用 `group_id` + 协变量）。

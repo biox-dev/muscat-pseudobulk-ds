@@ -29,6 +29,24 @@
         ]
       },
       "description": "每行一个基因集，格式为 “基因集名:gene1,gene2,...”（冒号分隔名称与基因、基因之间用逗号），可含多个基因集"
+    },
+    {
+      "name": "method",
+      "label": "打分方法",
+      "type": "BaseSelect",
+      "required": false,
+      "initialValue": "gsva",
+      "data": [
+        {
+          "label": "GSVA (gsva)",
+          "value": "gsva"
+        },
+        {
+          "label": "ssGSEA (ssgsea)",
+          "value": "ssgsea"
+        }
+      ],
+      "description": "打分算法：gsva（默认，GSVA 核密度累积法，kcdf=Gaussian）或 ssgsea（秩次累积富集分，normalize=TRUE）"
     }
   ],
   "outputs": [

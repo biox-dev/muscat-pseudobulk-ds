@@ -79,6 +79,28 @@
       "description": "所有伪 bulk 样本累计 count 低于该值的基因被剔除，默认 10"
     },
     {
+      "name": "keep_cols",
+      "label": "聚合单位（保留标识列）",
+      "type": "BaseSelect",
+      "mode": "multiple",
+      "required": false,
+      "initialValue": [
+        "cluster_id",
+        "sample_id"
+      ],
+      "data": [
+        {
+          "label": "cluster_id",
+          "value": "cluster_id"
+        },
+        {
+          "label": "sample_id",
+          "value": "sample_id"
+        }
+      ],
+      "description": "伪 bulk 聚合的单位（多选）：两项都选=细胞类型×样本（默认，每个细胞类型一个 assay）；只选 sample_id=跨细胞类型按样本合并（单 assay）；只选 cluster_id=组内按细胞类型合并（每细胞类型一个 assay，列=组）"
+    },
+    {
       "name": "pheno_file",
       "label": "表型文件（可选）",
       "type": "FileSelect",

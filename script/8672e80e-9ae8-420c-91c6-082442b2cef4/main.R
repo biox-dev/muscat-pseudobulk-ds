@@ -16,6 +16,22 @@ case_group <- params$case_group
 name <- if (is.null(params$analysis_name)) "" else as.character(params$analysis_name)
 if (!nzchar(name)) name <- "muscat_pb"
 
+# 伪 bulk 聚合单位（多选）：cluster_id / sample_id，可只选 sample_id 直接合并到样本
+keep_cols <- as.character(params$keep_cols)
+keep_cols <- keep_cols[keep_cols %in% c("cluster_id", "sample_id")]
+if (length(keep_cols) == 0) {
+  cat("keep_cols 为空，默认保留 cluster_id 与 sample_id\n")
+  keep_cols <- c("cluster_id", "sample_id")
+}
+if ("cluster_id" %in% keep_cols && "sample_id" %in% keep_cols) {
+  agg_by <- c("cluster_id", "sample_id")
+} else if ("sample_id" %in% keep_cols) {
+  agg_by <- "sample_id"
+} else {
+  agg_by <- c("cluster_id", "group_id")
+}
+cat("伪 bulk 聚合单位:", paste(agg_by, collapse = " + "), "\n")
+
 # 表型协变量参数：表型文件路径与要矫正的表型列（逗号分隔）
 pheno_path <- ""
 if (!is.null(params$pheno_file) && is.list(params$pheno_file) && !is.null(params$pheno_file$path)) pheno_path <- as.character(params$pheno_file$path)
@@ -115,9 +131,26 @@ dim(sce)
 sce <- prepSCE(sce, kid = "cluster_id", sid = "sample_id", gid = "group_id", drop = TRUE)
 
 # 伪 bulk 聚合（细胞类型 x 样本）并过滤低表达基因
-pb <- aggregateData(sce, assay = "counts", fun = "sum", by = c("cluster_id", "sample_id"), verbose = FALSE)
+pb <- aggregateData(sce, assay = "counts", fun = "sum", by = agg_by, verbose = FALSE)
 gene_total <- Reduce(`+`, lapply(assays(pb), rowSums))
 pb <- pb[gene_total >= params$min_count, ]
+
+# 只按样本聚合（不含 cluster_id）时：单 assay 命名 all，并补回 muscat 丢掉的 sample_id / group_id / cluster_id
+if (!"cluster_id" %in% agg_by) {
+  assayNames(pb) <- rep("all", length(assays(pb)))
+  pb$cluster_id <- factor("all")
+  pb$sample_id <- factor(colnames(pb), levels = colnames(pb))
+  sid_group <- unique(cell_tab[, c("sample", "group")])
+  pb$group_id <- factor(sid_group$group[match(colnames(pb), sid_group$sample)], levels = c(ref_group, case_group))
+  # 让下游 pbDS 仍按 cluster_id + sample_id 的 muscat 契约读取：补 agg_pars 与 n_cells
+  metadata(pb)$agg_pars$by <- c("cluster_id", "sample_id")
+  n_by_sample <- cell_tab %>% filter(cluster %in% keep_cluster) %>% group_by(sample) %>%
+    summarise(n = sum(n_cell), .groups = "drop")
+  nc_list <- lapply(colnames(pb), function(s) setNames(as.integer(n_by_sample$n[match(s, n_by_sample$sample)]), "all"))
+  names(nc_list) <- colnames(pb)
+  int_colData(pb)$n_cells <- nc_list
+  cat("按样本聚合：单 assay 命名为 all，cluster_id = all，补回 sample_id / group_id\n")
+}
 
 # 样本级 colData 与伪 bulk 列名对齐：供下游脚本按 colnames(pb) 构造设计矩阵
 pb_cd <- as.data.frame(colData(pb))
@@ -128,7 +161,7 @@ cat("colData(pb) 列：", paste(colnames(pb_cd), collapse = ", "), "| 样本数�
     "| 样本示例：", paste(head(pb_sid, 3), collapse = ", "), "\n")
 
 # 把协变量写进 colData(pb)，并把协变量列名记进 metadata(pb) 供下游脚本取用
-if (length(cov_names) > 0) {
+if (length(cov_names) > 0 && "sample_id" %in% agg_by) {
   cov_add <- cov_by_sample[, c("sample", cov_names), drop = FALSE]
   colnames(cov_add)[1] <- ".sid"
   pb_cd2 <- left_join(pb_cd, cov_add, by = ".sid")
@@ -146,6 +179,7 @@ cluster_cell_summary <- cell_tab %>%
   summarise(n_cell = sum(n_cell), n_sample_ref = sum(group == ref_group), n_sample_case = sum(group == case_group), .groups = "drop")
 metadata(pb)$cluster_cell_summary <- cluster_cell_summary
 metadata(pb)$keep_cluster <- keep_cluster
+metadata(pb)$keep_cols <- keep_cols
 
 # 保存伪 bulk 对象
 pb_path <- file.path(output_dir, paste0(name, "_muscat_pb.rds"))

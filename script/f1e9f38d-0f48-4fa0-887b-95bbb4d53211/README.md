@@ -65,7 +65,7 @@ origid	sex	age
 | 产物 | 契约名 | 内容 |
 | --- | --- | --- |
 | `<analysis_name>_gsva_limma_diff.tsv` | `gsva_limma_diff` | 每个 基因集×细胞类型 一行：`geneset`、`cluster`、`n_ref`、`n_case`、`logFC`、`AveExpr`、`t`、`p_val`、`p_adj`、`significant` |
-| `<analysis_name>_gsva_limma_boxplot.png` | `gsva_limma_boxplot_png` | 分面箱线图（行=基因集、列=细胞类型，`scales = "free_y"`），按组着色并叠加样本散点，每个分面标注 limma `p.adj` |
+| `<analysis_name>_gsva_limma_boxplot.png` | `gsva_limma_boxplot_png` | 分面箱线图（行=基因集、列=细胞类型，`scales = "free_y"`），按组着色并叠加样本散点，每个分面标注 limma `p.adj`；坐标轴与标题的方法标签取自分数表的 `method` 列（`gsva` → GSVA，`ssgsea` → ssGSEA） |
 | `outputs.json` | — | 上述产物的登记信息 |
 
 ## 四、运行方式

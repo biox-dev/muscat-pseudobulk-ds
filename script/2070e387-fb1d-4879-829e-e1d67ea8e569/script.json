@@ -7,7 +7,7 @@
     "component_ids": "",
     "component_type": "script",
     "container_template_id": "202606160004",
-    "description": "读取上游 muscat 伪bulk聚合 脚本产出的伪 bulk SCE（rds），对每个细胞类型（assay）的伪 bulk logCPM 矩阵用 GSVA 的 ssGSEA 算法对多个基因集打分，输出 基因集 × 样本 的分数表（长表 + 宽表）。",
+    "description": "读取上游 muscat 伪bulk聚合 脚本产出的伪 bulk SCE（rds），对每个细胞类型（assay）的伪 bulk logCPM 矩阵按 method 参数（gsva 默认 / ssgsea）对多个基因集打分，输出 基因集 × 样本 的分数表（长表 + 宽表）。",
     "file_type": "",
     "img": "",
     "install_key": "",
@@ -63,7 +63,7 @@
       "id": "202606160004",
       "spec_id": "202606160004",
       "image_name": "registry.cn-hangzhou.aliyuncs.com/wybioinfo/rocker-tidyverse-r-seurat:4.6.0",
-      "pull_policy": "IfNotPresent",
+      "pull_policy": "Always",
       "name": "rocker-tidyverse-r-seurat",
       "description": "",
       "languages": [

@@ -68,6 +68,7 @@
 | 参数键 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `geneset_file` | 对象（FileSelect） | 是 | `{"file": "<基因集文件ID>"}`；每行一个基因集，格式 `基因集名:gene1,gene2,...`（冒号分隔名称与基因，基因间用逗号） |
+| `method` | 字符串（BaseSelect 填 value） | 否（默认 `gsva`） | `gsva`（GSVA 核密度累积法，kcdf=Gaussian）/ `ssgsea`（秩次累积富集分，normalize=TRUE） |
 
 > 该节点的 `pb_rds` 同样由上游节点 1 的 `pb_rds` 边自动传入，不需要写。
 
@@ -154,5 +155,5 @@ run_analysis_workflow(analysis_id: "<上一步返回的 analysis_id>")
 - 伪 bulk 的最小单位是 `sample_col` 的取值，`min_cells` / `min_samples` 不满足时细胞类型会被整体剔除，报「没有细胞类型同时满足…」时降低阈值。
 - 节点 2 若某细胞类型样本量不足以拟合含协变量的设计矩阵（自由度不够），该细胞类型会被 `pbDS` 跳过，结果表里就没有它的行。
 - `analysis_name`（产物文件名前缀）不在任何脚本的 io_schema 中，由系统自动生成并注入 params.json；脚本侧若读到空值会各自兜底（节点 1 `muscat_pb`、节点 2 `muscat_ds`、节点 3 `gsva`），不影响结果内容。
-- 节点 3（GSVA）依赖 `GSVA`（容器已装 1.48.2 归档版，走经典接口 `gsva(..., method = "ssgsea", ssgsea.norm = TRUE)`）。同时对每个细胞类型 assay 的伪 bulk logCPM 单独打分，输出长表 + 宽表，不出图不做检验。
+- 节点 3（GSVA）依赖 `GSVA`（容器已装 GSVA 3.0.11，走新版接口 `gsva(ssgseaParam(...))`；需系统库 `libmagick++-dev` 与 `cmake`）。同时对每个细胞类型 assay 的伪 bulk logCPM 单独打分，输出长表 + 宽表，不出图不做检验。
 - 基因集里不在伪 bulk rownames 的基因会被自动忽略，日志会打印每个 细胞类型×基因集 的「匹配基因数」；匹配数 < 2 的基因集被跳过。

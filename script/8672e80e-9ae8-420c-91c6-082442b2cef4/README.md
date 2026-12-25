@@ -37,6 +37,7 @@ celltype            : Mono_CD14, Mono_CD16, mDC
 | `min_cells` | 数字 | 每个细胞类型 × 样本组合的最少细胞数（默认 10），不足的组合作废 |
 | `min_samples` | 数字 | 对照组 / 实验组各需至少多少个合格样本（默认 3），否则该细胞类型不参与分析 |
 | `min_count` | 数字 | 基因在所有伪 bulk 样本中的累计 count 下限（默认 10） |
+| `keep_cols` | 数组（BaseSelect `mode: multiple`） | 伪 bulk 聚合的单位，多选，默认 `["cluster_id","sample_id"]`；可只选 `["sample_id"]`（跨细胞类型按样本合并，单 assay 矩阵）或只选 `["cluster_id"]`（组内按细胞类型合并，列 = 组） |
 | `pheno_file` | 对象（FileSelect，可选） | 样本级表型表（tsv / csv）的**文件 ID**，如 `{"file": "2135988744455458816"}`；留空则不矫正 |
 | `pheno_cols` | 字符串（可选） | 表型文件中要矫正的列名，**逗号分隔**，如 `sex,age`；留空则不矫正 |
 | `pheno_id_col` | 字符串（可选） | 表型文件样本 ID 列名，留空取第一列（如 `origid`） |

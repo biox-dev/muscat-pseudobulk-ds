@@ -63,7 +63,7 @@
       "id": "202606160004",
       "spec_id": "202606160004",
       "image_name": "registry.cn-hangzhou.aliyuncs.com/wybioinfo/rocker-tidyverse-r-seurat:4.6.0",
-      "pull_policy": "IfNotPresent",
+      "pull_policy": "Always",
       "name": "rocker-tidyverse-r-seurat",
       "description": "",
       "languages": [

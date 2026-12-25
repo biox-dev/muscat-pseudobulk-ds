@@ -19,6 +19,12 @@ lfc_thr <- if (is.null(params$lfc_threshold)) 0 else as.numeric(params$lfc_thres
 # 读 GSVA 分数长表
 scores <- read_tsv(params$gsva_scores$path, show_col_types = FALSE)
 scores$sample <- as.character(scores$sample)
+
+# 打分方法：优先取分数表里的 method 列（上游 GSVA 节点写入），缺列时按 gsva 兜底
+method_used <- if ("method" %in% colnames(scores)) as.character(scores$method[1]) else ""
+if (is.na(method_used) || !nzchar(method_used)) method_used <- "gsva"
+method_label <- if (method_used == "ssgsea") "ssGSEA" else "GSVA"
+cat("打分方法：", method_used, "（图中标签 ", method_label, "）\n", sep = "")
 cat("分数表", nrow(scores), "行；基因集：", paste(unique(scores$geneset), collapse = ", "),
     "；细胞类型：", paste(unique(scores$cluster), collapse = ", "), "\n")
 
@@ -99,8 +105,8 @@ p <- ggplot(bp, aes(x = group, y = score, fill = group)) +
   geom_text(data = lab, aes(x = 1.5, y = y, label = label), inherit.aes = FALSE, size = 3) +
   facet_grid(geneset ~ cluster, scales = "free_y") +
   scale_fill_manual(values = setNames(c("#4C72B0", "#D7263D"), c(ref_group, case_group))) +
-  labs(x = NULL, y = "ssGSEA score", fill = "group",
-       title = paste0("GSVA ssGSEA score: ", case_group, " vs ", ref_group)) +
+  labs(x = NULL, y = paste0(method_label, " score"), fill = "group",
+       title = paste0(method_label, " module score: ", case_group, " vs ", ref_group)) +
   theme_bw() + theme(panel.grid = element_blank())
 
 plot_path <- file.path(output_dir, paste0(name, "_gsva_limma_boxplot.png"))
